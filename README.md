@@ -2,6 +2,144 @@
 
 Aplicação web local para medir o desempenho do Ollama em Windows e Linux. Usa somente a biblioteca padrão do Python e arquivos HTML/CSS/JavaScript locais. Não precisa de `pip`, Node, banco de dados ou internet durante os testes.
 
+## Tela inicial
+
+Antes de executar o projeto, veja como a tela inicial organiza o ambiente, os modelos disponíveis e a configuração do teste. As capturas abaixo foram feitas em 14/12/2026, antes de iniciar qualquer comparação.
+
+**Demonstração:** catálogo, conexão e hardware são simulados; os modelos `demo-*` não são sugestões de download. Não há dados pessoais ou resultados reais nestas imagens.
+
+![Tela inicial no tema claro, com ambiente demonstrativo e modelos ainda não selecionados](docs/images/tela-inicial-clara.png)
+
+<details>
+<summary>Ver a tela inicial no tema escuro</summary>
+
+O seletor **Tema**, no topo da página, permite alternar entre claro e escuro.
+
+![Tela inicial no tema escuro, com o mesmo ambiente e catálogo demonstrativos](docs/images/tela-inicial-escura.png)
+
+</details>
+
+## Modelos para começar
+
+Com o Ollama instalado, escolha um modelo abaixo e execute somente o comando correspondente no terminal. Não é necessário baixar todos; os downloads usam internet e espaço em disco.
+
+| Modelo | Uso inicial | Download |
+| --- | --- | --- |
+| [Qwen3 4B](https://ollama.com/library/qwen3:4b) | Uso geral; opção menor desta seleção | `ollama pull qwen3:4b` |
+| [Qwen3 8B](https://ollama.com/library/qwen3:8b) | Comparar uma opção maior da mesma família | `ollama pull qwen3:8b` |
+| [Qwen2.5 Coder 7B](https://ollama.com/library/qwen2.5-coder:7b) | Pedidos de programação | `ollama pull qwen2.5-coder:7b` |
+
+Depois do download, abra o aplicativo e clique em **Atualizar modelos**. Selecione os modelos desejados, use o mesmo pedido e mantenha **Raciocínio** desativado para essa comparação inicial, especialmente ao incluir o Coder. O aplicativo não baixa modelos automaticamente.
+
+O tamanho do download não equivale à RAM ou VRAM necessária para executar o modelo. Contexto, quantização e ambiente alteram o consumo e o desempenho; esta seleção não garante compatibilidade com qualquer computador. Consulte a [documentação de comandos do Ollama](https://docs.ollama.com/cli).
+
+## Conheça a interface
+
+A tela reúne o ambiente da execução, a seleção de modelos, a configuração e os resultados. Expanda as áreas abaixo para conhecer os controles antes de iniciar seu primeiro teste. Clique em uma imagem para ampliá-la.
+
+**Capturas demonstrativas:** interface real deste checkout, no tema claro, com dados sintéticos. Modelos `demo-*`, hostname `maquina-demo`, hardware, datas, respostas e métricas são fictícios; não representam um benchmark real nem o histórico de uma pessoa. Nenhuma geração no Ollama foi necessária para produzir estas imagens.
+
+![Visão geral do Ollama Benchmark com ambiente, seleção de modelos, configuração e resultados demonstrativos](docs/images/visao-geral.png)
+
+<details>
+<summary>Ambiente da execução</summary>
+
+Apresenta SO, CPU, GPU e RAM do ambiente onde o backend executa. **Ver detalhes** abre os escopos de coleta, memória, sistema de arquivos, tempo de atividade e atualização. Em Docker, os dados pertencem ao container; a GPU listada não comprova qual GPU o Ollama utiliza.
+
+![Painel do ambiente expandido com hardware e hostname fictícios, escopos e horário da coleta](docs/images/ambiente.png)
+
+</details>
+
+<details>
+<summary>1. Conexão e modelos</summary>
+
+Confirma a conexão com o Ollama e lista os modelos instalados, com tamanho, quantização e indicação de modelo carregado. Marque um ou vários modelos para comparar. **Atualizar modelos** consulta novamente o catálogo; não baixa modelos.
+
+![Conexão local e dois modelos demonstrativos selecionados para comparação](docs/images/conexao-modelos.png)
+
+</details>
+
+<details>
+<summary>2. Configure o teste</summary>
+
+Define o pedido comum a todos os modelos, limite de saída, contexto, execuções e timeout. Raciocínio depende do suporte do modelo; contagem instrumentada é opcional e pode afetar o desempenho. **Iniciar comparação** executa a fila sequencial; **Cancelar teste** tenta interromper a chamada atual e impede as próximas.
+
+![Formulário com pedido, limites, repetições, opções e ações de início e cancelamento](docs/images/configuracao.png)
+
+</details>
+
+<details>
+<summary>Biblioteca de pedidos</summary>
+
+Oferece 18 exemplos locais, filtrados por tipo e complexidade. Selecione um para ler a prévia e clique em **Usar pedido** para preencher o formulário. A ação não inicia teste nem altera modelos ou limites; substituir um pedido editado exige confirmação.
+
+![Biblioteca aberta com filtros, lista de exemplos e prévia do pedido selecionado](docs/images/biblioteca-pedidos.png)
+
+</details>
+
+<details>
+<summary>3. Resultados e histórico</summary>
+
+Mostra progresso e comparações atuais e salvas, separadas por modelo e data. O resumo usa a mediana das execuções 2 em diante e mantém a primeira chamada separada. **Detalhes** abre uma comparação; carregar outra exige confirmação. **Baixar CSV/JSON** exporta somente a comparação exibida nos detalhes.
+
+![Resultados demonstrativos com tabela comparativa, datas, velocidades, botão Detalhes e exportações](docs/images/resultados-historico.png)
+
+</details>
+
+<details>
+<summary>Instrumentação e prévia da execução</summary>
+
+Acompanha tempo decorrido, primeiro conteúdo/texto, caracteres, fragmentos e prévia da resposta durante a geração. Fragmentos e caracteres não são tokens; os contadores finais do Ollama são a referência. A captura mostra a última execução demonstrativa já concluída, com o painel expandido.
+
+![Painel expandido da última execução com tempos, contadores e prévia demonstrativa da resposta](docs/images/instrumentacao-previa.png)
+
+</details>
+
+<details>
+<summary>Tokens medidos nas execuções concluídas</summary>
+
+Acumula entrada, saída, cache e total da comparação exibida. Cache já faz parte da entrada e não é somado novamente. Falhas e cancelamentos ficam fora do acumulado; seu consumo é desconhecido, não zero. Esses números não são uma fatura.
+
+![Acumulado demonstrativo de tokens de entrada, saída, cache e total de seis execuções concluídas](docs/images/tokens-concluidos.png)
+
+</details>
+
+<details>
+<summary>Execuções individuais e métricas</summary>
+
+Detalha cada tentativa, incluindo estado, modelo carregado antes, tokens e tempos. A primeira chamada é identificada na tabela. Role horizontalmente para acessar todas as colunas, incluindo geração e conferência da contagem instrumentada.
+
+![Tabela expandida com as seis execuções demonstrativas e suas contagens individuais](docs/images/execucoes-individuais.png)
+
+</details>
+
+<details>
+<summary>Texto gerado e mensagens de erro</summary>
+
+Permite conferir a resposta ou o erro de cada execução. Quando há falha, a causa também aparece em destaque nos resultados; resultados válidos anteriores são preservados. O recorte mostra a primeira resposta demonstrativa; as demais aparecem abaixo na mesma área.
+
+![Área de texto gerado expandida mostrando a primeira resposta demonstrativa](docs/images/respostas-erros.png)
+
+</details>
+
+<details>
+<summary>Guia de tokens, tempos e custos</summary>
+
+O link abaixo do nome do aplicativo abre a FAQ com definições, exemplos e limites de interpretação. Consulte o guia para distinguir tokens, fragmentos, latência e custos; medir velocidade não avalia a qualidade da resposta.
+
+![Página do guia com navegação por conceitos e explicação sobre tokens](docs/images/guia-conceitos.png)
+
+</details>
+
+<details>
+<summary>Instalar como aplicativo</summary>
+
+A ajuda no rodapé explica a instalação como PWA pelo Chrome ou Edge, quando disponível. A janela instalada continua dependendo do backend e do Ollama em execução para medir modelos. O seletor **Tema**, no topo, alterna entre claro e escuro.
+
+![Rodapé com a ajuda de instalação como aplicativo expandida](docs/images/instalacao-pwa.png)
+
+</details>
+
 ## Documentação de manutenção
 
 A [documentação SDD completa](docs/README.md) reúne requisitos e BDD, arquitetura C4 e ADRs, especificação técnica/OpenAPI, rastreabilidade, operação, desenvolvimento e revisão SOLID. O [backlog](docs/backlog.md) registra a validação Windows/Docker Desktop ainda pendente (TASK-WIN-01).
@@ -211,3 +349,7 @@ Ao abrir, a última comparação válida restaura resultados e formulário se vo
 Na seção Resultados, **s = segundos** e **tokens/s = tokens de saída por segundo**. O comparativo aparece antes dos detalhes, e Como ler as métricas explica as unidades; mais conceitos ficam no guia.
 
 A tabela Resultados reúne as comparações do perfil e a comparação atual, com **Data/hora da execução**. As métricas de datas/jobs diferentes permanecem separadas. Abrir Detalhes de uma comparação antiga não remove as demais linhas; CSV/JSON exportam somente a comparação exibida nos detalhes, identificada por data. A instalação como aplicativo fica na ajuda opcional do rodapé.
+
+## Quando uma comparação falha
+
+Se alguma execução falhar, o conjunto aparece como **Teste com falha**, com a primeira causa visível e acesso às demais mensagens. Resultados concluídos continuam disponíveis. Rejeição de raciocínio pelo modelo não é falha de captura: sem geração não há tokens finais. Desative **Solicitar raciocínio** para um novo teste com modelo sem esse suporte. Nenhuma opção é alterada ou reenviada automaticamente. A contagem instrumentada indisponível não elimina os tokens finais quando a geração foi válida.

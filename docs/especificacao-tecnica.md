@@ -135,7 +135,7 @@ O app não valida capacidades de geração de todos os modelos, suporte a `think
 | `error` | string ou null | Falha fatal do worker; falhas por execução ficam na linha |
 | `summary` | array `Summary` | Derivado de snapshot das linhas, não persistido separadamente |
 
-`completed` significa que o worker percorreu a fila, mesmo se todas as linhas estiverem `failed`. `failed` global corresponde a falha fora do bloco individual, por exemplo catálogo inacessível ou modelo selecionado ausente. Cancelamento antes de começar uma execução pode produzir `cancelled` com zero linhas.
+`completed` significa que o worker terminou a fila sem linhas `failed`. Qualquer falha de execução ou erro fora do bloco individual produz `failed` global, com resumo da causa; métricas das linhas concluídas permanecem disponíveis. Históricos legados completed com linhas failed são normalizados na leitura, sem reescrita dos arquivos. Cancelamento antes de começar uma execução pode produzir `cancelled` com zero linhas.
 
 Todas as abas compartilham esse estado. Novo `/api/start` aceito substitui configuração, linhas e resumo anteriores. A SDD-007 adiciona histórico terminal e recuperação após reinício, sem importação arbitrária ou retomada de geração. Não há isolamento por sessão; IDs de histórico identificam arquivos salvos, não sessões.
 

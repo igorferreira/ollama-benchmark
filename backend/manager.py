@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
-from .metrics import summarize, usage
+from .metrics import failure_summary, summarize, usage
 from .ollama import Cancelled
 from .validation import validate_settings
 
@@ -165,6 +165,9 @@ class BenchmarkManager:
             terminal_status, terminal_error = 'failed', str(exc)
         finally:
             with self.lock:
+                failures = failure_summary(self.state['rows'])
+                if terminal_status == 'completed' and failures:
+                    terminal_status, terminal_error = 'failed', failures
                 self.state['status'] = 'cancelled' if self.cancel_event.is_set() else terminal_status
                 self.state['error'] = terminal_error
                 self.state['current'] = None

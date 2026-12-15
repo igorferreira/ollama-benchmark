@@ -15,6 +15,23 @@ def token_count(value):
     return value if type(value) is int and value >= 0 else None
 
 
+def failure_summary(rows):
+    failed = [row for row in rows if row.get('status') == 'failed']
+    if not failed:
+        return None
+    message = f'{len(failed)} de {len(rows)} execuções falharam.'
+    reason = failed[0].get('error')
+    if isinstance(reason, str) and reason:
+        message += ' Primeira falha: ' + reason[:2000]
+        lowered = reason.lower()
+        if 'does not support thinking' in lowered:
+            message += ' Este modelo não suporta raciocínio. Desative a opção de raciocínio para um novo teste.'
+        elif 'logprobs' in lowered and ('unsupported' in lowered or 'not support' in lowered):
+            message += ' Desative a contagem instrumentada para testar este modelo sem essa opção.'
+    message += ' Tokens das tentativas que falharam ficam indisponíveis; resultados válidos são preservados.'
+    return message
+
+
 def usage(rows):
     completed = [row for row in rows if row['status'] == 'completed']
     result = {'completed_runs': len(completed), 'excluded_runs': sum(row['status'] in {'failed', 'cancelled'} for row in rows)}

@@ -13,7 +13,7 @@ import threading
 import uuid
 
 from .exports import CSV_FIELDS
-from .metrics import summarize
+from .metrics import failure_summary, summarize
 from .validation import validate_settings
 
 MAX_BYTES = 64 * 1024 * 1024
@@ -64,7 +64,11 @@ def terminal_state(value):
         raise ValueError('Histórico inválido.')
     if error is not None and (not isinstance(error, str) or len(error) > 16000):
         raise ValueError('Histórico inválido.')
-    return {'status': value['status'], 'settings': settings, 'rows': clean_rows,
+    status = value['status']
+    failures = failure_summary(clean_rows)
+    if failures and status in {'completed', 'failed'}:
+        status, error = 'failed', error or failures
+    return {'status': status, 'settings': settings, 'rows': clean_rows,
             'current': None, 'started_at': started, 'error': error, 'live': None}
 
 

@@ -112,6 +112,13 @@ function renderUsage(usage){
   setText('usage-status',completed?`${completed} execução(ões) concluída(s). ${excluded} tentativa(s) falha(s)/cancelada(s) excluída(s).`:`Ainda não há execuções concluídas. ${excluded} tentativa(s) falha(s)/cancelada(s) excluída(s).`);
   for(const [id,key] of [['input','prompt_tokens'],['output','tokens'],['cache','prompt_cached_tokens'],['total','total_tokens']])setText('usage-'+id,count(usage?.[key]));
 }
+function renderFailures(state){
+  const failed=state.rows.filter(row=>row.status==='failed');
+  const message=state.error||failed[0]?.error||(state.status==='failed'?'O teste falhou antes de obter métricas. Consulte os detalhes das execuções.':'');
+  $('run-failure').hidden=!message;
+  $('show-run-errors').hidden=failed.length===0;
+  setText('run-failure-message',message);
+}
 function render(state){
   if(!startupChecked){startupChecked=true;if(!formTouched&&state.settings&&['completed','failed','cancelled'].includes(state.status))restoreSettings(state);}
   setBenchmarkActivity(['running','cancelling'].includes(state.status));
@@ -125,7 +132,7 @@ function render(state){
   const total=state.settings?state.settings.models.length*state.settings.repetitions:0;
   $('progress').textContent=`${statuses[state.status]||state.status}. ${state.rows.length}/${total} execuções.${state.current?` ${state.current.model}, execução ${state.current.run}.`:''}`;
   $('progress-bar').max=total||1;$('progress-bar').value=state.rows.length;
-  if(state.error)error(state.error);
+  renderFailures(state);
   renderLive(state.live);
   renderUsage(state.usage);
   const signature=JSON.stringify([state.rows,state.summary]);
@@ -175,6 +182,11 @@ $('benchmark-form').addEventListener('input',()=>{if(!restoringForm)formTouched=
 $('benchmark-form').addEventListener('change',()=>{if(!restoringForm)formTouched=true;});
 $('models').addEventListener('change',()=>{if(!restoringForm)formTouched=true;updateSelectedCount();historicalModels=null;window.dispatchEvent(new CustomEvent('history-model-warning',{detail:{message:''}}));});
 $('refresh').addEventListener('click',models);
+$('show-run-errors').addEventListener('click',()=>{
+  $('response-details').open=true;
+  $('response-details').scrollIntoView({block:'nearest'});
+  $('response-details').querySelector('summary').focus({preventScroll:true});
+});
 $('benchmark-form').addEventListener('submit',async event=>{
   event.preventDefault();if(active||historyLoading)return;error(null);
   const selected=[...document.querySelectorAll('[name=model]:checked')].map(n=>n.value);

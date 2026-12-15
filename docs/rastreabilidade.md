@@ -4,7 +4,7 @@ Baseline documental: 28/10/2026. Relaciona [SDD](sdd.md), código atual e testes
 
 ## 1. Catálogo da suíte automatizada
 
-Execução: `python3 -W error::ResourceWarning -m unittest discover -s tests -v`. A suíte atual contém **119 métodos**: 82 preservados até SDD-006, 14 de persistência, quatro de histórico/UI refinada e 19 de ciclo de vida (SDD-009). Um método pode conter vários subcasos; a quantidade de métodos não representa porcentagem de cobertura.
+Execução: `python3 -W error::ResourceWarning -m unittest discover -s tests -v`. A suíte atual contém **124 métodos**: 82 preservados até SDD-006, 14 de persistência, quatro de histórico/UI refinada, 19 de ciclo de vida (SDD-009) e cinco regressões de falhas/contagem (SDD-010). Um método pode conter vários subcasos; a quantidade de métodos não representa porcentagem de cobertura.
 
 | ID | Nome exato | O que demonstra |
 | --- | --- | --- |
@@ -127,6 +127,11 @@ Execução: `python3 -W error::ResourceWarning -m unittest discover -s tests -v`
 | T117 | `ServiceTests.test_compose_refuses_wrong_ownership_before_start_or_stop` | Ciclo de vida local, identidade segura e isolamento dos recursos do checkout |
 | T118 | `ServiceTests.test_operational_symlinks_and_reparse_attributes_never_touch_the_target` | Ciclo de vida local, identidade segura e isolamento dos recursos do checkout |
 | T119 | `PowerShellWrapperTests.test_multiple_python_commands_choose_one_without_running_the_app` | Múltiplos resultados Get-Command, caminhos Unicode/espaços e encaminhamento dos wrappers sem executar app real |
+| T120 | `FailureReportingTests.test_all_failed_is_failed_without_inventing_tokens_or_retrying` | Estado global de falha, métricas válidas preservadas e recuperação legada sem reescrita |
+| T121 | `FailureReportingTests.test_mixed_failure_keeps_successful_metrics_but_reports_failed_comparison` | Estado global de falha, métricas válidas preservadas e recuperação legada sem reescrita |
+| T122 | `FailureReportingTests.test_optional_observation_unavailable_does_not_hide_authoritative_final_tokens` | Estado global de falha, métricas válidas preservadas e recuperação legada sem reescrita |
+| T123 | `FailureReportingTests.test_missing_authoritative_count_is_a_visible_failure_not_zero_tokens` | Estado global de falha, métricas válidas preservadas e recuperação legada sem reescrita |
+| T124 | `FailureReportingTests.test_legacy_completed_history_with_failed_rows_is_normalized_only_on_read` | Estado global de falha, métricas válidas preservadas e recuperação legada sem reescrita |
 
 ## 2. Evidências executadas e disponibilidade
 
@@ -159,7 +164,7 @@ A SDD-002 adicionou T26 e T27. Suíte no host: 27 testes em 12,760 s; agente QA 
 | RF-05 | `snapshot`; `render`, `poll` no JS; tabelas HTML | T24; E04 | Teste Python não executa JavaScript; Linhas finais continuam completas; SDD-003 acrescenta prévia e observação opcional separadas |
 | RF-06 | `summarize`; tabela de resumo | T06; E02/E04 | Repetida não garante carregamento/cache quente; valores null podem reduzir amostra por métrica |
 | RF-07 | `BenchmarkManager.cancel`; `OllamaClient.cancel`; botão/POST | T11, T17; E03 | Não garante liberação imediata de GPU ou cancelamento global de metadados |
-| RF-08 | Tratamento por linha e tratamento fatal em `_run` | T09, T10, T16, T18, T23; E03 | Caso todas as linhas falham sem teste dedicado; global completed ainda pode ocorrer |
+| RF-08 | Tratamento por linha e tratamento fatal em `_run` | T09, T10, T16, T18, T23; E03 | SDD-010/T120–T124: falhas individuais tornam o conjunto failed, com métricas válidas preservadas |
 | RF-09 | `csv_export`; GET export; links de download | T07, T24; E02/E03 | Não há importação/histórico; CSV omite response/warning |
 | RF-10 | `main`, `AppServer`; Dockerfile e ambos Compose | T19/T24; E04/E06 | Windows/Desktop não executados; health somente app |
 | RF-11 | GET ps antes/depois de `generate`, campos loaded_before/size_* | T15; E02/E03 | Warning posterior e falha de metadados sem teste próprio |
@@ -225,7 +230,7 @@ Não há porcentagem de cobertura, teste de carga ou certificação de plataform
 - Mais navegadores: tema, APIs de media query/storage, teclado e layout.
 - Contrato HTTP: corpo truncado/UTF-8 inválido, Content-Length ausente/não inteiro, headers variantes, método não implementado, export format desconhecido e cancel com JSON escalar.
 - Limites do cliente: metadados >4 MiB, linha >1 MiB, resposta >64 mil caracteres, dados de duração não finitos/negativos e metadados malformados.
-- Negócio: todos os resultados falhando com global completed, warning de ps posterior, dois modelos reais e opção think=true.
+- Negócio: warning de ps posterior, dois modelos reais e opção think=true compatível. A lacuna de todas as linhas falhando com global completed foi corrigida e testada na SDD-010.
 - Privacidade/segurança: revisão antes de cada publicação; scanners e ignore não são prova universal de ausência de segredo.
 
 Os cenários acima são propostas de manutenção, não funcionalidade pendente silenciosamente incluída no MVP. Para a versão local atual, lacunas são declaradas; novos requisitos de garantia precisam atualizar SDD e contrato antes de alterar código.
@@ -378,3 +383,11 @@ A raiz validou ciclo real Bash e PowerShell 7 no Linux: start/stop, idempotênci
 Windows real com PowerShell 5.1/7 permanece pendente. Parada durante inferência pode interromper progresso não salvo; concluir/cancelar a comparação continua recomendado. Setup/instalação automática, serviços de sistema, autostart e mudanças globais de política não foram acrescentados.
 
 Fechamento E13: **QA APROVADO**, **segurança APROVADA** e **review final independente APROVADO**. Nenhuma nova alteração de produção foi feita após os testes dirigidos e o ciclo real. Setup e validação Windows real permanecem no backlog; somente os quatro wrappers e o helper local foram implementados nesta extensão.
+
+## E14 — Diagnóstico de tokens e falhas de geração
+
+SDD-010: o QA reproduziu quatro defeitos com regressões que falhavam antes da correção; a observação opcional indisponível com tokens finais válidos já funcionava. Após a correção, 124 testes passaram com ResourceWarning como erro; as cinco regressões reforçadas passaram novamente.
+
+Prova real separada do histórico do usuário: modelo de geração sem raciocínio, contagem instrumentada ligada, duas chamadas sintéticas retornaram oito tokens finais e oito observados cada, com conferência matched. Isso não é prova de compatibilidade de todos os modelos/opções. A rejeição de thinking acontece antes da geração e não fornece contagem final.
+
+Reinício controlado pelos scripts nativos restaurou o histórico com estado failed e causa visível. Hashes dos cinco JSONs anteriores permaneceram idênticos. Na interface, o banner sobrevive à atualização de modelos e permite abrir as mensagens, preservando a opção de raciocínio sem alterá-la automaticamente. Evidências detalhadas ignoradas em test-results/. QA final independente **APROVADO**; limitações constam da SDD-010.

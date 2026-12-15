@@ -24,7 +24,7 @@ A primeira execução é separada no resumo. As posteriores concluídas formam m
 
 **Benefícios:** resultados da própria fila não concorrem entre si; leitura consistente; exportação simples. **Custos:** todas as abas compartilham o mesmo teste; iniciar outra comparação substitui resultados; reiniciar perde estado. Outra instância do app ou outro cliente Ollama ainda pode interferir, portanto sequencial não significa isolamento global.
 
-Cancelamento é cooperativo, com tentativa de interromper o transporte atual. Deadline de geração utiliza relógio monotônico e watchdog do socket, sem matar o Ollama. Falha por linha preserva resultados anteriores. Finalização `completed` informa término da fila, inclusive quando existem linhas com falha; ver a [SDD](../sdd.md).
+Cancelamento é cooperativo, com tentativa de interromper o transporte atual. Deadline de geração utiliza relógio monotônico e watchdog do socket, sem matar o Ollama. Falha por linha preserva resultados anteriores. Após a correção SDD-010, finalização `completed` exige ausência de linhas failed; qualquer falha individual torna o conjunto failed e preserva as linhas concluídas; ver a [SDD](../sdd.md).
 
 ## Evidências e revisão futura
 

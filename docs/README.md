@@ -6,6 +6,7 @@ Pacote SDD da baseline de **28/10/2026**, escrito a partir do código já implem
 
 | Documento | Finalidade |
 | --- | --- |
+| [Guia visual da interface](../README.md#conheça-a-interface) | Captura geral e imagens explicadas de cada área, com dados demonstrativos |
 | [SDD: produto, requisitos e BDD](sdd.md) | Visão, escopo, atores, requisitos funcionais/não funcionais, regras, histórias e estados |
 | [Arquitetura](arquitetura.md) | C4, componentes, threads, confiança, dados, sequências e deploy |
 | [Especificação técnica](especificacao-tecnica.md) | Endpoints, schemas, unidades, erros, limites, concorrência, CLI/env e exportações |
@@ -57,3 +58,18 @@ As evidências `test-results/`, `TEST_RESULTS.md` e relatórios de auditoria sã
 Altere primeiro os requisitos/BDD e contratos afetados, implemente, valide e atualize a matriz. Se houver divergência, identifique-a como desvio e corrija documento ou código segundo a intenção autorizada; não declare como implementado algo que só aparece no plano. Referências cruzadas e limites concretos devem ser conferidos contra os símbolos atuais, não contra memória de conversas.
 
 A [SDD-009 — scripts de início/parada](changes/009-scripts-start-stop.md) descreve os quatro wrappers da raiz, identidade do processo e limites de plataforma.
+
+- [SDD-010 — Falhas de geração e tokens](changes/010-falhas-de-geracao-e-contagem.md): estado global correto, motivo visível e interpretação segura de históricos anteriores.
+
+- [DOC-011 — Guia visual no README](changes/011-guia-visual-readme.md): capturas da interface real com dados sintéticos e explicação de cada área.
+
+## Pesquisa e história — consulta de GPUs
+
+- [Pesquisa de bases GPU × tokens/s](pesquisa-gpu-tokens.md): fontes, limites e decisão de usar link, sem preço ou fonte de alimentação.
+- [US-GPU-001 — Consultar benchmarks públicos](historias/US-GPU-001-consultar-benchmarks.md): história do PO e critérios de aceite; implementação pendente.
+
+## Investigação de evolução — análise por IA
+
+- [Investigação de análise opcional por IA](investigacao-analise-ia.md): proposta, evidências, provedores, riscos e critérios de aceite; sem implementação.
+- [ADR-007 proposta](adr/007-analise-ia-opcional-byok.md): chave por solicitação e projeção mínima de métricas.
+- [Tarefas da demanda](../TASKS.md): investigação concluída documentalmente; implementação e homologação pendentes.

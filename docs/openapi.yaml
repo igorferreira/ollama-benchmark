@@ -1840,7 +1840,7 @@
               "cancelled",
               "failed"
             ],
-            "description": "completed significa fila percorrida, mesmo se todas as linhas falharam."
+            "description": "completed significa fila encerrada sem execuções failed. Qualquer falha de execução torna o conjunto failed, preservando resultados concluídos; cancelamento permanece prioritário."
           },
           "settings": {
             "anyOf": [

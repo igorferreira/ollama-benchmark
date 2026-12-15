@@ -161,7 +161,7 @@ sequenceDiagram
 
 O polling agenda a próxima consulta **700 ms depois de terminar a anterior**; não é uma frequência rígida nem um SLA. A UI mostra progresso por execução. Os fragmentos gerados não são transmitidos ao navegador ao vivo: o Python mede o stream e publica a linha de resultado quando a chamada termina.
 
-Erros de uma execução geram `row.status=failed`, preservam linhas anteriores e permitem continuar a fila. Falha fatal ao consultar/validar o catálogo encerra o teste com `state.status=failed`. `state.status=completed` significa que a fila terminou; não garante que todas as linhas tenham sucesso. Ver estados e regras completos na [SDD](sdd.md).
+Erros de uma execução geram `row.status=failed`, preservam linhas anteriores e permitem continuar a fila. Falha fatal ao consultar/validar o catálogo encerra o teste com `state.status=failed`. `state.status=completed` significa que a fila terminou sem falhas individuais. Havendo `row.status=failed`, o conjunto termina como failed e mantém os resultados válidos, conforme SDD-010. Ver estados e regras completos na [SDD](sdd.md).
 
 ## 6. Concorrência, consistência e cancelamento
 

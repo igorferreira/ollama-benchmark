@@ -104,7 +104,7 @@ O termo **deve** descreve o comportamento da baseline ou um critério para prese
 | RF-05 | A interface deve apresentar estado global, execução atual, quantidade de registros finalizados, tabela individual e texto/erro registrado. | A atualização é por consulta periódica. SDD-003 acrescenta prévia de texto ao vivo; isso não equivale a contagem exata token a token. |
 | RF-06 | O app deve separar a primeira chamada e resumir chamadas de número maior que 1, usando apenas execuções concluídas. | Cada métrica do resumo usa a mediana dos seus valores numéricos disponíveis. |
 | RF-07 | A pessoa usuária deve poder solicitar cancelamento de um teste em andamento. | O app impede novas inferências da fila e tenta interromper a conexão atual; não garante liberação imediata de recursos do Ollama. |
-| RF-08 | Falhas individuais devem ser registradas sem apagar resultados anteriores; falhas globais devem ter estado e mensagem próprios. | Encerramento global `completed` pode conter linhas `failed`; significa que a fila foi percorrida. |
+| RF-08 | Falhas individuais devem ser registradas sem apagar resultados anteriores; falhas globais devem ter estado e mensagem próprios. | Qualquer execução `failed` torna o conjunto `failed`, com causa visível e resultados válidos preservados. Ver SDD-010. |
 | RF-09 | A pessoa usuária deve exportar o estado disponível em CSV ou JSON. | Exportar durante a execução captura somente o estado disponível naquele momento. |
 | RF-10 | O app deve operar localmente no navegador, iniciando com Python; Docker deve permanecer uma alternativa opcional. | A API de saúde indica o processo do app, não a saúde do Ollama. |
 | RF-11 | O app deve registrar se o modelo estava carregado antes da chamada e obter informações de memória após uma execução concluída quando disponíveis. | Falha na consulta posterior de memória preserva a medição e gera aviso no JSON. |
@@ -329,7 +329,7 @@ stateDiagram-v2
     [*] --> idle
     idle --> running: iniciar configuração válida
     running --> cancelling: solicitar cancelamento
-    running --> completed: percorrer toda a fila
+    running --> completed: concluir toda a fila sem falhas
     running --> failed: falha global
     running --> cancelled: cancelamento observado
     cancelling --> cancelled: worker finaliza
@@ -343,8 +343,8 @@ stateDiagram-v2
 | `idle` | O processo ainda não iniciou um teste. |
 | `running` | A fila foi aceita; pode estar validando modelos, consultando metadados ou inferindo. |
 | `cancelling` | O pedido de cancelamento foi registrado; o worker ainda não publicou o encerramento. |
-| `completed` | A fila terminou de ser percorrida. Pode conter registros individuais com falha. |
-| `failed` | Uma falha global impediu o processamento normal da fila, como seleção não instalada ou erro na validação inicial do Ollama. |
+| `completed` | A fila terminou sem execuções individuais com falha. |
+| `failed` | Uma execução falhou ou ocorreu erro global, como catálogo indisponível. Linhas concluídas continuam disponíveis e entram nas métricas. |
 | `cancelled` | O cancelamento foi observado e a fila não continuará. Resultados concluídos anteriormente permanecem no estado. |
 
 Os estados individuais são `completed`, `failed` e `cancelled`. Registros individuais só entram na lista após a tentativa atual encerrar. O objeto da execução atual é separado da lista e deve ser limpo junto à publicação do estado terminal. Cancelar um teste já terminal não cria uma nova execução nem altera seu resultado.
