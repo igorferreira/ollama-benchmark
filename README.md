@@ -235,6 +235,36 @@ Ao terminar, a interface mostra entrada, saída, cache e total informado (entrad
 
 O link **Conceitos e FAQ** abre uma página estática com definições, exemplos de custo, interpretação de latência e limites. Ajuda breve nos controles funciona por mouse, teclado e toque. A FAQ fica disponível offline depois de armazenada pela PWA; o benchmark continua exigindo os servidores locais.
 
+## Como interpretar a comparação
+
+Comece pelo objetivo: **Gerar tokens mais rápido** favorece maior tokens/s; **Começar a responder mais rápido** favorece menor tempo de primeiro texto. Um modelo pode vencer em um objetivo e perder no outro. Isso compara desempenho medido, não precisão, inteligência ou qualidade da resposta.
+
+1. Confira se a comparação terminou e se houve falhas. Resultados válidos são preservados, mas falhas, cancelamentos e tentativas ausentes impedem o indicativo automático.
+2. Leia a primeira chamada separadamente. Ela pode incluir carregamento e aquecimento, mas não comprova cache frio.
+3. Compare as medianas das repetições posteriores à primeira chamada. A mediana é o valor central após ordenar as medições; com quantidade par, é a média dos dois valores centrais. Cada métrica pode ter uma quantidade diferente de valores válidos.
+4. Veja o primeiro texto para avaliar a espera até a resposta visível e tokens/s para avaliar a geração. Não use apenas o tempo total: respostas de tamanhos diferentes podem terminar em tempos diferentes.
+5. Leia as respostas e erros antes de escolher um modelo. Uma resposta rápida pode estar incorreta ou incompleta.
+
+**Exemplo fictício:** com quatro execuções por modelo, a primeira fica separada. Para o modelo A, as três repetições de geração são 20, 30 e 100 tokens/s; a mediana é **30 tokens/s**, não a média de 50. Se B tem mediana de 40 tokens/s, B é o destaque de geração. Se A começa o texto em 0,4 s e B em 0,8 s nas medianas, A é o destaque de início da resposta. São objetivos distintos; não existe uma nota combinada oculta.
+
+| Número apresentado | Como ler |
+| --- | --- |
+| Tokens/s | Maior indica geração mais rápida. Tokenizadores diferentes não representam necessariamente a mesma quantidade de informação por token. |
+| Primeiro texto (s) | Menor indica menor espera pela resposta visível. |
+| Primeiro conteúdo (s) | Pode chegar antes do texto, incluindo raciocínio; não substitui o primeiro texto visível. |
+| Total medido / total Ollama (s) | Duração observada pelo cliente versus informada pelo servidor. Os limites de medição diferem; não some os dois totais. |
+| Carga / prompt / geração (s) | Carregamento do modelo, processamento da entrada e produção da saída, conforme o Ollama. Ajudam a explicar onde houve espera. |
+| Entrada / saída / cache | Contagens finais de tokens. Cache já integra a entrada: total = entrada + saída, sem somar cache novamente. |
+| Traço ou indisponível | Informação ausente, não zero. Tentativas falhas/canceladas podem ter consumo desconhecido e não entram no acumulado de concluídas. |
+
+### Indicativo local por objetivo
+
+Na área **Resultados**, abra **Melhor desempenho neste teste** e escolha o objetivo. O cálculo usa somente a comparação exibida, sem IA, chave, internet ou nova geração. A opção inicial é geração; mudar o objetivo não altera as medições.
+
+O indicativo exige pelo menos dois modelos, todas as execuções planejadas concluídas sem falhas/cancelamentos e pelo menos duas repetições válidas por modelo para a métrica escolhida. Isso normalmente exige **três execuções por modelo**, pois a primeira não participa. Valores não finitos, negativos, booleanos e ausentes são excluídos; velocidade zero é inválida, enquanto latência zero é válida. A tela informa a quantidade válida por candidato. Linhas duplicadas ou inconsistentes impedem a indicação.
+
+A maior mediana de tokens/s ou a menor mediana de primeiro texto vence. Medianas exatamente iguais recebem **Empate**; o cálculo não arredonda antes de escolher. Diferenças pequenas podem ficar abaixo da precisão de apresentação e não comprovam superioridade estável. Duas repetições são um limiar de produto, não uma garantia estatística. **Dados insuficientes** explica por que não há destaque e o que precisa ser medido novamente.
+
 ## Métricas
 
 | Campo | Significado |

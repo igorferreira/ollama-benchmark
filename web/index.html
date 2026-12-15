@@ -87,6 +87,13 @@
 <div id="run-failure" class="run-failure" role="alert" hidden><strong>Falhas na comparação</strong><p id="run-failure-message"></p><button id="show-run-errors" type="button" aria-controls="response-details">Ver erros das execuções</button></div>
 <p id="results-source" class="note">Comparação atual. Os arquivos CSV/JSON correspondem à comparação exibida.</p>
 <p id="metric-units" class="metric-units">s = segundos · tokens/s = tokens de saída por segundo. Datas e horas no horário do navegador.</p>
+<details id="performance-indication" class="metric-guide"><summary>Melhor desempenho neste teste</summary>
+<label for="performance-objective">Objetivo</label>
+<select id="performance-objective"><option value="tokens_per_s">Gerar tokens mais rápido</option><option value="first_text_s">Começar a responder mais rápido</option></select>
+<p id="performance-result" role="status">Dados insuficientes: execute ou abra uma comparação.</p>
+<ul id="performance-candidates"></ul>
+<p class="note">Desempenho neste teste; não avalia a qualidade das respostas. Usa a mediana após a primeira chamada e exige duas repetições válidas por modelo. Empate significa medianas exatamente iguais, sem arredondar. Pequenas diferenças não comprovam superioridade estável; o limiar de amostra não é garantia estatística.</p>
+</details>
 <details class="metric-guide"><summary>Como ler as métricas</summary><dl>
 <div><dt>Primeiro texto (TTFT visível)</dt><dd>Tempo até começar a resposta visível. TTFT é o tempo até o primeiro token; aqui o início do texto é observado pelo cliente.</dd></div>
 <div><dt>Primeiro conteúdo</dt><dd>Tempo até o primeiro conteúdo recebido; pode incluir raciocínio antes do texto visível.</dd></div>

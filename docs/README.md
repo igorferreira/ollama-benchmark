@@ -73,3 +73,9 @@ A [SDD-009 — scripts de início/parada](changes/009-scripts-start-stop.md) des
 - [Investigação de análise opcional por IA](investigacao-analise-ia.md): proposta, evidências, provedores, riscos e critérios de aceite; sem implementação.
 - [ADR-007 proposta](adr/007-analise-ia-opcional-byok.md): chave por solicitação e projeção mínima de métricas.
 - [Tarefas da demanda](../TASKS.md): investigação concluída documentalmente; implementação e homologação pendentes.
+
+## Guia e indicativo local de desempenho
+
+- [Como interpretar a comparação](../README.md#como-interpretar-a-comparação): leitura prática dos números e exemplo sintético.
+- [US-COMP-001](historias/US-COMP-001-interpretar-comparacao.md) e [US-COMP-002](historias/US-COMP-002-indicativo-desempenho.md): histórias e critérios de aceite.
+- [SDD-013](changes/013-guia-indicativo-desempenho.md): contrato do algoritmo determinístico e da interface, independente da proposta de IA externa.

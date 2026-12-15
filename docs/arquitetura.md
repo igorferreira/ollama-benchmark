@@ -346,3 +346,7 @@ Inventário/hostname/token não entram no envelope. Conteúdo de benchmark, incl
 A SDD-008 reorganiza somente a apresentação e agenda do polling: comparativo primeiro, instrumentação recolhível, catálogo/ajuda acessíveis e legenda de unidades. Não muda a metodologia ou o protocolo do Ollama.
 
 A decisão de retenção terminal e seus limites estão na [ADR-006](adr/006-historico-json-terminal-perfil.md). SDD-008 atualiza o cache para SWv4 sem ampliar os dez recursos públicos, para entregar a tela offline modificada em instalações existentes.
+
+## Extensão SDD-013 — indicativo derivado
+
+`backend.metrics.performance_indication(state)` calcula uma projeção pura e determinística para geração e primeiro texto. O manager acrescenta essa projeção ao snapshot e à carga de histórico fora do lock; ela não entra no estado persistido. A interface apenas escolhe o objetivo exibido. Não há endpoint, serviço ou dependência externa nova. Contrato e regras: [SDD-013](changes/013-guia-indicativo-desempenho.md).

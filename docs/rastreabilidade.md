@@ -391,3 +391,11 @@ SDD-010: o QA reproduziu quatro defeitos com regressões que falhavam antes da c
 Prova real separada do histórico do usuário: modelo de geração sem raciocínio, contagem instrumentada ligada, duas chamadas sintéticas retornaram oito tokens finais e oito observados cada, com conferência matched. Isso não é prova de compatibilidade de todos os modelos/opções. A rejeição de thinking acontece antes da geração e não fornece contagem final.
 
 Reinício controlado pelos scripts nativos restaurou o histórico com estado failed e causa visível. Hashes dos cinco JSONs anteriores permaneceram idênticos. Na interface, o banner sobrevive à atualização de modelos e permite abrir as mensagens, preservando a opção de raciocínio sem alterá-la automaticamente. Evidências detalhadas ignoradas em test-results/. QA final independente **APROVADO**; limitações constam da SDD-010.
+
+## E15 — Guia e indicativo de desempenho por objetivo
+
+[SDD-013](changes/013-guia-indicativo-desempenho.md) entrega [US-COMP-001](historias/US-COMP-001-interpretar-comparacao.md) e [US-COMP-002](historias/US-COMP-002-indicativo-desempenho.md). O README explica as métricas; a função pura em `backend/metrics.py` calcula o destaque por mediana de velocidade ou latência. Snapshot, histórico carregado e JSON exportado recebem o resultado derivado, sem persistir o indicativo nem alterar CSV. O painel opcional apresenta motivo de insuficiência, amostra e empate, sem inferência externa ou promessa de qualidade.
+
+[QA APROVADO](qa/013-guia-indicativo.md): **142 testes** em 26,045 s, incluindo 15 testes backend e três UI novos. Nove verificações em Chromium com HTML/CSS/app.js reais e dados sintéticos passaram, incluindo teclado, foco, objetivo preservado e limpeza de destaque antigo. Sintaxe JavaScript e `git diff --check` passaram. [Review independente APROVADO](reviews/013-guia-indicativo.md), sem bloqueadores. Não houve alterações de produção após os gates.
+
+Esta evidência não homologa leitor de tela assistivo, integração completa dos demais scripts, Windows, Docker ou inferência real. Nenhum modelo foi baixado ou executado; nenhuma dependência foi adicionada. Commit e push não fazem parte desta entrega.

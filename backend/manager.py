@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
-from .metrics import failure_summary, summarize, usage
+from .metrics import failure_summary, performance_indication, summarize, usage
 from .ollama import Cancelled
 from .validation import validate_settings
 
@@ -57,6 +57,7 @@ class BenchmarkManager:
             result = copy.deepcopy(self.state)
         result['usage'] = usage(result['rows'])
         result['summary'] = summarize(result['rows'])
+        result['performance_indication'] = performance_indication(result)
         return result
 
     def snapshot(self):
@@ -66,6 +67,7 @@ class BenchmarkManager:
                 result['live']['elapsed_s'] = max(0, time.perf_counter() - self._live_started)
         result['usage'] = usage(result['rows'])
         result['summary'] = summarize(result['rows'])
+        result['performance_indication'] = performance_indication(result)
         return result
 
     def is_active(self):

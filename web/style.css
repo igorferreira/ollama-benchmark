@@ -36,3 +36,4 @@
 @media(max-width:760px){.table-scroll-hint{display:block}.metric-guide dl{grid-template-columns:1fr}.comparison-table th:first-child,.comparison-table td:first-child{min-width:130px;max-width:160px}.fields{gap:12px}}
 
 .run-failure{margin:16px 0;font-size:.9rem;line-height:1.6}.run-failure p{margin:8px 0 12px;overflow-wrap:anywhere}
+#performance-objective{display:block;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--input-border);border-radius:6px;padding:8px 12px;max-width:100%;margin-top:6px}#performance-objective:focus-visible{outline:3px solid var(--focus);outline-offset:3px}#performance-candidates{padding-left:24px;overflow-wrap:anywhere}

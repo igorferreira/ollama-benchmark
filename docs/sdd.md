@@ -427,3 +427,7 @@ Requisitos RF-24/RF-25. Dado um histórico terminal válido no perfil local, qua
 ### US-17 — Ler resultados e unidades com menos rolagem
 
 Requisito RF-26. Dado um teste encerrado ou histórico carregado, quando abrir Resultados, então o resumo comparativo e a legenda aparecem antes da instrumentação recolhida. Durante teste a instrumentação abre; detalhes e metodologia continuam acessíveis. A biblioteca mobile leva a prévia à área visível e a ajuda respeita a prioridade do dialog.
+
+## Extensão SDD-013 — interpretação e destaque por objetivo
+
+As histórias [US-COMP-001](historias/US-COMP-001-interpretar-comparacao.md) e [US-COMP-002](historias/US-COMP-002-indicativo-desempenho.md) acrescentam guia no README e consulta local de destaque por geração ou primeiro texto. As [regras SDD-013](changes/013-guia-indicativo-desempenho.md) exigem comparação completa sem falhas, dois candidatos e duas repetições válidas por métrica; empate exato e insuficiência são resultados legítimos. Não avaliam qualidade nem fazem chamadas de IA.

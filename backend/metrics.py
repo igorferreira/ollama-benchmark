@@ -76,3 +76,81 @@ def summarize(rows):
             summary[field] = statistics.median(values) if values else None
         result.append(summary)
     return result
+
+
+def performance_indication(state):
+    """Compare repeated-run medians only when every selected run is complete."""
+    objectives = ('tokens_per_s', 'first_text_s')
+
+    def unavailable(reason):
+        return {field: {'status': 'insufficient_data', 'reason': reason,
+                        'winners': [], 'candidates': []} for field in objectives}
+
+    status = state.get('status')
+    settings = state.get('settings')
+    if status in ('running', 'cancelling'):
+        return unavailable('active')
+    if status == 'idle' or settings is None:
+        return unavailable('no_comparison')
+    if status != 'completed':
+        return unavailable('unsuccessful')
+    if not isinstance(settings, dict):
+        return unavailable('inconsistent_runs')
+    models = settings.get('models')
+    repetitions = settings.get('repetitions')
+    rows = state.get('rows')
+    if (not isinstance(models, list)
+            or any(not isinstance(model, str) or not model.strip() for model in models)
+            or len(set(models)) != len(models)
+            or type(repetitions) is not int or repetitions < 1
+            or not isinstance(rows, list)):
+        return unavailable('inconsistent_runs')
+    if len(models) < 2:
+        return unavailable('too_few_models')
+    if len(rows) != len(models) * repetitions:
+        return unavailable('inconsistent_runs')
+    selected = set(models)
+    seen = set()
+    for row in rows:
+        if (not isinstance(row, dict) or not isinstance(row.get('model'), str)
+                or row['model'] not in selected
+                or type(row.get('run')) is not int
+                or not 1 <= row['run'] <= repetitions
+                or row.get('status') != 'completed'):
+            return unavailable('inconsistent_runs')
+        pair = (row['model'], row['run'])
+        if pair in seen:
+            return unavailable('inconsistent_runs')
+        seen.add(pair)
+
+    def finite_number(value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return False
+        try:
+            return math.isfinite(value)
+        except OverflowError:
+            return False
+
+    result = {}
+    for field in objectives:
+        candidates = []
+        for model in models:
+            values = [row[field] for row in rows
+                      if row['model'] == model and row['run'] > 1
+                      and finite_number(row.get(field))
+                      and (row[field] > 0 if field == 'tokens_per_s' else row[field] >= 0)]
+            median = statistics.median(values) if values else None
+            candidates.append({'model': model,
+                               'median': median if finite_number(median) else None,
+                               'valid_repetitions': len(values)})
+        indication = {'status': 'insufficient_data', 'reason': 'too_few_samples',
+                      'winners': [], 'candidates': candidates}
+        if all(candidate['valid_repetitions'] >= 2 and candidate['median'] is not None
+               for candidate in candidates):
+            choose = max if field == 'tokens_per_s' else min
+            best = choose(candidate['median'] for candidate in candidates)
+            winners = [candidate['model'] for candidate in candidates if candidate['median'] == best]
+            indication.update(status='recommended' if len(winners) == 1 else 'tie',
+                              reason=None, winners=winners)
+        result[field] = indication
+    return result

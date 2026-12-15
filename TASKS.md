@@ -1,5 +1,15 @@
 # Tarefas do projeto
 
+## Interpretação e indicativo local de desempenho
+
+| ID | Tarefa | Estado | Executor | Evidência / aceite |
+| --- | --- | --- | --- | --- |
+| COMP-PO-01 | Especificar guia e indicativo por objetivo | Concluída | DevSquad PO | [US-COMP-001](docs/historias/US-COMP-001-interpretar-comparacao.md), [US-COMP-002](docs/historias/US-COMP-002-indicativo-desempenho.md) |
+| COMP-ARQ-02 | Definir algoritmo, contrato e integração | Concluída | DevSquad Architect | [SDD-013](docs/changes/013-guia-indicativo-desempenho.md) |
+| COMP-DEV-03 | Implementar cálculo, UI e guia no README | Concluída | DevSquad Backend + Frontend + Lead | [Guia](README.md#como-interpretar-a-comparação), cálculo local e UI; QA e review aprovados |
+| COMP-QA-04 | Validar histórias e regressões | APROVADO | DevSquad QA | [142 testes e nove verificações em Chromium](docs/qa/013-guia-indicativo.md) |
+| COMP-REV-05 | Revisar entrega após QA | APROVADO | DevSquad Reviewer | [Revisão independente sem bloqueadores](docs/reviews/013-guia-indicativo.md) |
+
 ## Capturas da tela inicial
 
 | ID | Tarefa | Estado | Executor | Evidência / aceite |

@@ -13,6 +13,7 @@ let formTouched = false;
 let restoringForm = false;
 let startupChecked = false;
 let lastLiveActivity = null;
+let lastPerformanceIndication = null;
 function restoreSettings(state){
   if(!state?.settings)return;
   restoringForm=true;
@@ -119,6 +120,32 @@ function renderFailures(state){
   $('show-run-errors').hidden=failed.length===0;
   setText('run-failure-message',message);
 }
+function renderPerformanceIndication(indication){
+  lastPerformanceIndication=indication;
+  const objective=$('performance-objective').value;
+  const result=indication?.[objective];
+  const reasons={
+    active:'Aguarde o encerramento da comparação.',
+    no_comparison:'Execute ou abra uma comparação.',
+    unsuccessful:'Execute novamente sem falhas ou cancelamentos.',
+    too_few_models:'Selecione ao menos dois modelos na mesma comparação.',
+    inconsistent_runs:'Comparação incompleta ou inconsistente. Execute novamente.',
+    too_few_samples:'Use ao menos três execuções por modelo e obtenha duas repetições válidas para cada candidato.'
+  };
+  let message='Indicativo indisponível nesta resposta. Atualize a página ou abra outra comparação.';
+  if(result?.status==='recommended')message='Destaque neste objetivo: '+result.winners.join(', ')+'.';
+  else if(result?.status==='tie')message='Empate neste objetivo: '+result.winners.join(', ')+'.';
+  else if(result?.status==='insufficient_data')message='Dados insuficientes: '+(reasons[result.reason]||'Execute novamente para obter medições válidas.');
+  if($('performance-result').textContent!==message)setText('performance-result',message);
+  const items=document.createDocumentFragment();
+  for(const candidate of result?.candidates||[]){
+    const item=document.createElement('li');
+    const median=typeof candidate.median==='number'&&Number.isFinite(candidate.median)?candidate.median.toLocaleString('pt-BR',{maximumSignificantDigits:17}):'indisponível';
+    item.textContent=candidate.model+' · mediana: '+median+' '+(objective==='tokens_per_s'?'tokens/s':'s')+' · '+candidate.valid_repetitions+' repetições válidas';
+    items.append(item);
+  }
+  $('performance-candidates').replaceChildren(items);
+}
 function render(state){
   if(!startupChecked){startupChecked=true;if(!formTouched&&state.settings&&['completed','failed','cancelled'].includes(state.status))restoreSettings(state);}
   setBenchmarkActivity(['running','cancelling'].includes(state.status));
@@ -135,6 +162,7 @@ function render(state){
   renderFailures(state);
   renderLive(state.live);
   renderUsage(state.usage);
+  renderPerformanceIndication(state.performance_indication);
   const signature=JSON.stringify([state.rows,state.summary]);
   if(signature===lastState)return;
   lastState=signature;
@@ -182,6 +210,7 @@ $('benchmark-form').addEventListener('input',()=>{if(!restoringForm)formTouched=
 $('benchmark-form').addEventListener('change',()=>{if(!restoringForm)formTouched=true;});
 $('models').addEventListener('change',()=>{if(!restoringForm)formTouched=true;updateSelectedCount();historicalModels=null;window.dispatchEvent(new CustomEvent('history-model-warning',{detail:{message:''}}));});
 $('refresh').addEventListener('click',models);
+$('performance-objective').addEventListener('change',()=>renderPerformanceIndication(lastPerformanceIndication));
 $('show-run-errors').addEventListener('click',()=>{
   $('response-details').open=true;
   $('response-details').scrollIntoView({block:'nearest'});

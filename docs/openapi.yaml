@@ -273,6 +273,20 @@
                         "saved_at": null,
                         "saved": false,
                         "warning": null
+                      },
+                      "performance_indication": {
+                        "tokens_per_s": {
+                          "status": "insufficient_data",
+                          "reason": "no_comparison",
+                          "winners": [],
+                          "candidates": []
+                        },
+                        "first_text_s": {
+                          "status": "insufficient_data",
+                          "reason": "no_comparison",
+                          "winners": [],
+                          "candidates": []
+                        }
                       }
                     }
                   },
@@ -421,6 +435,20 @@
                         "saved_at": null,
                         "saved": false,
                         "warning": null
+                      },
+                      "performance_indication": {
+                        "tokens_per_s": {
+                          "status": "insufficient_data",
+                          "reason": "too_few_models",
+                          "winners": [],
+                          "candidates": []
+                        },
+                        "first_text_s": {
+                          "status": "insufficient_data",
+                          "reason": "too_few_models",
+                          "winners": [],
+                          "candidates": []
+                        }
                       }
                     }
                   }
@@ -1827,7 +1855,8 @@
           "summary",
           "live",
           "usage",
-          "history"
+          "history",
+          "performance_indication"
         ],
         "properties": {
           "status": {
@@ -1916,6 +1945,9 @@
           },
           "history": {
             "$ref": "#/components/schemas/HistoryMetadata"
+          },
+          "performance_indication": {
+            "$ref": "#/components/schemas/PerformanceIndication"
           }
         },
         "additionalProperties": false
@@ -2691,6 +2723,98 @@
             "minimum": 0
           }
         }
+      },
+      "PerformanceCandidate": {
+        "type": "object",
+        "required": [
+          "model",
+          "median",
+          "valid_repetitions"
+        ],
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "median": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Mediana finita não arredondada das repetições válidas; null quando indisponível."
+          },
+          "valid_repetitions": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "PerformanceObjective": {
+        "type": "object",
+        "required": [
+          "status",
+          "reason",
+          "winners",
+          "candidates"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "tie",
+              "insufficient_data"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              null,
+              "active",
+              "no_comparison",
+              "unsuccessful",
+              "too_few_models",
+              "inconsistent_runs",
+              "too_few_samples"
+            ]
+          },
+          "winners": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PerformanceCandidate"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Comparação concluída, pelo menos dois modelos, todas as execuções presentes e completed, pelo menos duas repetições válidas por candidato. Empate somente por igualdade exata da mediana. Insuficiência global retorna candidatos vazios; amostra insuficiente preserva candidatos e contagens. Não mede qualidade nem confiança estatística."
+      },
+      "PerformanceIndication": {
+        "type": "object",
+        "required": [
+          "tokens_per_s",
+          "first_text_s"
+        ],
+        "properties": {
+          "tokens_per_s": {
+            "$ref": "#/components/schemas/PerformanceObjective"
+          },
+          "first_text_s": {
+            "$ref": "#/components/schemas/PerformanceObjective"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Derivado a cada snapshot e carga de histórico; não persistido. Maximiza mediana de tokens/s ou minimiza mediana de segundos até texto. Exclui run 1, bool, valores não finitos/negativos; velocidade zero indisponível, latência zero válida."
       }
     }
   }
