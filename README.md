@@ -329,6 +329,10 @@ O Dockerfile usa a imagem oficial `python:3.12-slim`, usuário sem privilégios,
 
 ## Testes
 
+O [CI](.github/workflows/pylint.yml) executa a suíte em Python 3.11, 3.12 e 3.13
+e bloqueia novos apontamentos do Pylint. A dívida anterior está registrada no
+[baseline de lint](.github/lint/README.md), com ferramentas fixadas para reprodução.
+
 Não exigem Ollama, pois incluem um servidor HTTP simulado da biblioteca padrão:
 
 ```bash

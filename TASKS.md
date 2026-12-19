@@ -1,5 +1,11 @@
 # Tarefas do projeto
 
+## Correção do CI
+
+| ID | Tarefa | Estado | Executor | Evidência / aceite |
+| --- | --- | --- | --- | --- |
+| CI-014 | Corrigir ambiente Python, executar testes e bloquear regressões de lint | Validada localmente; CI remoto após push | DevSquad | Ubuntu 24.04, Python 3.11–3.13, actions v7; [política e baseline](.github/lint/README.md); publicação autorizada na main |
+
 ## Interpretação e indicativo local de desempenho
 
 | ID | Tarefa | Estado | Executor | Evidência / aceite |
